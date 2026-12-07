@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tweet2Video — Free X video tools</title><link rel="stylesheet" href="/style.css">
+</head>
+<body><main class="shell">
+<header><div class="logo">𝕏</div><div><h1>Tweet2Video</h1><p>Free tools for X posts</p></div><span class="free">FREE • BROWSER-BASED</span></header>
+<section class="hero"><h2>Turn an X post into a video.</h2><p>Fetch a public post, download its original video, or make a portrait MP4 with the post text above it.</p></section>
+<section class="panel"><label for="postUrl">X / Twitter post URL</label><div class="urlrow"><input id="postUrl" type="url" placeholder="https://x.com/username/status/…" autocomplete="url"><button id="fetchBtn">Fetch post</button></div>
+<p class="hint">Public posts only. Processing happens in your browser. Large videos may be slow or may fail on phones with limited memory.</p>
+<div id="status" role="status"></div>
+<div id="preview" hidden><div class="author"><div class="avatar">𝕏</div><div><strong id="author"></strong><small id="handle"></small></div></div><p id="tweetText" class="tweettext"></p><div id="mediaList"></div>
+<div class="actions"><button id="originalBtn" class="secondary">Download original MP4</button><button id="renderBtn">Create tweet + video MP4</button></div>
+<p class="hint">Combined output: portrait 9:16 layout, post text card above the source video. Keep this tab open while it processes.</p></div></section>
+<footer><p>Unofficial community tool. Not affiliated with X Corp. Respect creators’ rights and X’s terms.</p><p>Post metadata uses an unofficial public provider. Media is streamed through a free Cloudflare endpoint.</p></footer>
+</main><script type="module" src="/app.js"></script></body></html>
