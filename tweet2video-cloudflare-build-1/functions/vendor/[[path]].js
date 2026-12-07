@@ -7,17 +7,20 @@ export async function onRequest({ params }) {
   let base;
 
   if (parts[0] === "ffmpeg" && parts[1] === "esm") {
-    base = "https://unpkg.com/@ffmpeg/ffmpeg@0.12.10/dist/esm/";
-    parts.splice(0, 2);
-  } else if (parts[0] === "util" && parts[1] === "esm") {
-    base = "https://unpkg.com/@ffmpeg/util@0.12.1/dist/esm/";
-    parts.splice(0, 2);
-  } else if (parts[0] === "core" && parts[1] === "umd") {
-    base = "https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd/";
-    parts.splice(0, 2);
-  } else {
-    return new Response("Not found", { status: 404 });
-  }
+  base = "https://unpkg.com/@ffmpeg/ffmpeg@0.12.10/dist/esm/";
+  parts.splice(0, 2);
+} else if (parts[0] === "util" && parts[1] === "esm") {
+  base = "https://unpkg.com/@ffmpeg/util@0.12.1/dist/esm/";
+  parts.splice(0, 2);
+} else if (parts[0] === "core" && parts[1] === "esm") {
+  base = "https://unpkg.com/@ffmpeg/core@0.12.6/dist/esm/";
+  parts.splice(0, 2);
+} else if (parts[0] === "core" && parts[1] === "umd") {
+  base = "https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd/";
+  parts.splice(0, 2);
+} else {
+  return new Response("Not found", { status: 404 });
+}
 
   const filename = parts.join("/");
   if (
