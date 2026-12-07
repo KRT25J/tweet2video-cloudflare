@@ -30,6 +30,30 @@ async function fetchPost() {
 function videoProxyUrl() {
   return "/api/video?url=" + encodeURIComponent(current.videoUrl);
 }
+
+// Read the proxied video in chunks so the user can see whether transfer is progressing.
+async function readVideoWithProgress(response) {
+  const total = Number(response.headers.get("Content-Length")) || 0;
+  if (!response.body) throw new Error("This browser did not provide a readable video stream.");
+  const reader = response.body.getReader();
+  const chunks = [];
+  let received = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    received += value.byteLength;
+    const mb = (received / 1048576).toFixed(1);
+    const totalText = total ? ` / ${(total / 1048576).toFixed(1)} MB` : " MB";
+    const percent = total ? ` (${Math.min(100, Math.round(received * 100 / total))}%)` : "";
+    message(`Downloading source video into browser memory… ${mb}${totalText}${percent}`);
+  }
+  if (!received) throw new Error("The video file was empty.");
+  const bytes = new Uint8Array(received);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  return bytes;
+}
 function downloadOriginal() {
   if (!current?.videoUrl) return;
   const a=document.createElement("a"); a.href=videoProxyUrl(); a.download=`x-${safeName(current.id)}.mp4`;
@@ -45,14 +69,7 @@ async function getFFmpeg() {
     if (/frame=|time=/.test(line)) message("Creating combined MP4… " + line.trim());
   });
   const base = "https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd";
-  // Convert the FFmpeg class worker to a same-origin Blob URL. Without this,
-  // browsers block the worker because its original script is hosted on unpkg.com.
-  const classWorkerURL = await toBlobURL(
-    "https://unpkg.com/@ffmpeg/ffmpeg@0.12.10/dist/esm/worker.js",
-    "text/javascript"
-  );
   await ffmpeg.load({
-    classWorkerURL,
     coreURL: await toBlobURL(`${base}/ffmpeg-core.js`, "text/javascript"),
     wasmURL: await toBlobURL(`${base}/ffmpeg-core.wasm`, "application/wasm")
   });
@@ -68,8 +85,7 @@ async function renderVideo() {
     message("Downloading source video into browser memory…");
     const response = await fetch(videoProxyUrl());
     if (!response.ok) throw new Error(`Video download failed (${response.status}).`);
-    const bytes = new Uint8Array(await response.arrayBuffer());
-    if (!bytes.length) throw new Error("The video file was empty.");
+    const bytes = await readVideoWithProgress(response);
     await engine.writeFile(inputName, bytes);
 
     const text = (current.text || "Shared from X").replace(/\s+/g," ").trim();
