@@ -74,7 +74,7 @@ async function getFFmpeg() {
     }
   });
 
-  const base = "/vendor/core/umd";
+  const base = "https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd";
 
   const classWorkerURL = new URL(
     "/vendor/ffmpeg/esm/worker.js",
