@@ -91,7 +91,44 @@ async function getFFmpeg() {
     )
   });
 
-  return ffmpeg;
+async function getFFmpeg() {
+  if (ffmpeg && ffmpeg.loaded) return ffmpeg;
+
+  message("Loading the video engine (first use may take a little while)…");
+
+  ffmpeg = new FFmpeg();
+
+  ffmpeg.on("log", ({ message: line }) => {
+    if (/frame=|time=/.test(line)) {
+      message("Creating combined MP4… " + line.trim());
+    }
+  });
+
+  const base = "/vendor/core/umd";
+
+  const classWorkerURL = new URL(
+    "/vendor/ffmpeg/esm/worker.js",
+    window.location.origin
+  ).href;
+
+  try {
+    await ffmpeg.load({
+      classWorkerURL,
+      coreURL: await toBlobURL(
+        `${base}/ffmpeg-core.js`,
+        "text/javascript"
+      ),
+      wasmURL: await toBlobURL(
+        `${base}/ffmpeg-core.wasm`,
+        "application/wasm"
+      )
+    });
+
+    return ffmpeg;
+  } catch (error) {
+    ffmpeg = null;
+    throw error;
+  }
 }
 
 async function renderVideo() {
