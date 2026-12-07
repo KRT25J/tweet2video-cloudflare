@@ -63,16 +63,36 @@ function downloadOriginal() {
 
 async function getFFmpeg() {
   if (ffmpeg) return ffmpeg;
+
   message("Loading the video engine (first use may take a little while)…");
+
   ffmpeg = new FFmpeg();
+
   ffmpeg.on("log", ({message: line}) => {
-    if (/frame=|time=/.test(line)) message("Creating combined MP4… " + line.trim());
+    if (/frame=|time=/.test(line)) {
+      message("Creating combined MP4… " + line.trim());
+    }
   });
+
   const base = "https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd";
+
+  const classWorkerURL = await toBlobURL(
+    "https://unpkg.com/@ffmpeg/ffmpeg@0.12.10/dist/esm/worker.js",
+    "text/javascript"
+  );
+
   await ffmpeg.load({
-    coreURL: await toBlobURL(`${base}/ffmpeg-core.js`, "text/javascript"),
-    wasmURL: await toBlobURL(`${base}/ffmpeg-core.wasm`, "application/wasm")
+    classWorkerURL,
+    coreURL: await toBlobURL(
+      `${base}/ffmpeg-core.js`,
+      "text/javascript"
+    ),
+    wasmURL: await toBlobURL(
+      `${base}/ffmpeg-core.wasm`,
+      "application/wasm"
+    )
   });
+
   return ffmpeg;
 }
 
