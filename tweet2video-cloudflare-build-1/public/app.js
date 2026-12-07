@@ -76,7 +76,7 @@ async function getFFmpeg() {
 
   const base = "https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd";
 
-  const classWorkerURL = "/vendor/ffmpeg/esm/worker.js;
+  const classWorkerURL = "/vendor/ffmpeg/esm/worker.js";
 
   await ffmpeg.load({
     classWorkerURL,
