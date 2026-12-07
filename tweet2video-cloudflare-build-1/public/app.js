@@ -45,7 +45,14 @@ async function getFFmpeg() {
     if (/frame=|time=/.test(line)) message("Creating combined MP4… " + line.trim());
   });
   const base = "https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd";
+  // Convert the FFmpeg class worker to a same-origin Blob URL. Without this,
+  // browsers block the worker because its original script is hosted on unpkg.com.
+  const classWorkerURL = await toBlobURL(
+    "https://unpkg.com/@ffmpeg/ffmpeg@0.12.10/dist/esm/worker.js",
+    "text/javascript"
+  );
   await ffmpeg.load({
+    classWorkerURL,
     coreURL: await toBlobURL(`${base}/ffmpeg-core.js`, "text/javascript"),
     wasmURL: await toBlobURL(`${base}/ffmpeg-core.wasm`, "application/wasm")
   });
