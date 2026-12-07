@@ -62,36 +62,6 @@ function downloadOriginal() {
 }
 
 async function getFFmpeg() {
-  if (ffmpeg) return ffmpeg;
-
-  message("Loading the video engine (first use may take a little while)…");
-
-  ffmpeg = new FFmpeg();
-
-  ffmpeg.on("log", ({message: line}) => {
-    if (/frame=|time=/.test(line)) {
-      message("Creating combined MP4… " + line.trim());
-    }
-  });
-
-  const base = "https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd";
-
-  const classWorkerURL = new URL("/vendor/ffmpeg/esm/worker.js",
-                                  window.location.origin).href;
-
-  await ffmpeg.load({
-    classWorkerURL,
-    coreURL: await toBlobURL(
-      `${base}/ffmpeg-core.js`,
-      "text/javascript"
-    ),
-    wasmURL: await toBlobURL(
-      `${base}/ffmpeg-core.wasm`,
-      "application/wasm"
-    )
-  });
-
-async function getFFmpeg() {
   if (ffmpeg && ffmpeg.loaded) return ffmpeg;
 
   message("Loading the video engine (first use may take a little while)…");
