@@ -1,5 +1,5 @@
-import { FFmpeg } from "https://unpkg.com/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js";
-import { toBlobURL } from "https://unpkg.com/@ffmpeg/util@0.12.1/dist/esm/index.js";
+import { FFmpeg } from "/vendor/ffmpeg/esm/index.js";
+import { toBlobURL } from "/vendor/ffmpeg/esm/index.js";
 
 const $ = id => document.getElementById(id);
 let current = null;
