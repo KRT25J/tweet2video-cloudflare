@@ -139,12 +139,21 @@ async function renderVideo() {
 
     message("Creating combined MP4. Please keep the screen awake…");
 
-    await engine.exec([
+    
+await engine.exec([
   "-i", inputName,
+  "-loop", "1",
+  "-framerate", "24",
+  "-i", "card.png",
+
+  "-filter_complex",
+  "[0:v]scale=640:720:force_original_aspect_ratio=decrease,pad=640:720:(ow-iw)/2:(oh-ih)/2:color=black[vid];[1:v]scale=640:355[card];[card][vid]vstack=inputs=2,pad=720:1280:40:102:color=0x111111,format=yuv420p[v]",
+
+  "-map", "[v]",
   "-t", "10",
-  "-vf", "scale=640:-2",
   "-c:v", "libx264",
   "-preset", "ultrafast",
+  "-crf", "28",
   "-an",
   "combined.mp4"
 ]);
