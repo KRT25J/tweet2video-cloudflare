@@ -101,42 +101,115 @@ async function getFFmpeg() {
   }
 }
 
+
 async function renderVideo() {
   if (!current?.videoUrl) return;
+
   $("renderBtn").disabled = true;
-  let inputName = "source.mp4";
+
+  const inputName = "source.mp4";
+  let engine = null;
+
   try {
-    const engine = await getFFmpeg();
+    engine = await getFFmpeg();
+
     message("Downloading source video into browser memory…");
+
     const response = await fetch(videoProxyUrl());
-    if (!response.ok) throw new Error(`Video download failed (${response.status}).`);
+
+    if (!response.ok) {
+      throw new Error(`Video download failed (${response.status}).`);
+    }
+
     const bytes = await readVideoWithProgress(response);
     await engine.writeFile(inputName, bytes);
 
-    const text = (current.text || "Shared from X").replace(/\s+/g," ").trim();
-    const cardSvg = makeCardSvg(text, current.authorName || "X user", current.handle || "");
+    const text = (current.text || "Shared from X")
+      .replace(/\s+/g, " ")
+      .trim();
+
+    const cardSvg = makeCardSvg(
+      text,
+      current.authorName || "X user",
+      current.handle || ""
+    );
+
     const cardPng = await svgToPngBytes(cardSvg);
     await engine.writeFile("card.png", cardPng);
-    message("Creating combined MP4 in this browser. Please keep the screen awake…");
+
+    message("Creating combined MP4. Please keep the screen awake…");
+
     await engine.exec([
-      "-i", inputName, "-loop", "1", "-framerate", "30", "-i", "card.png",
+      "-threads", "1",
+      "-filter_complex_threads", "1",
+
+      "-i", inputName,
+      "-loop", "1",
+      "-framerate", "24",
+      "-i", "card.png",
+
       "-filter_complex",
-      "[0:v]scale=960:1080:force_original_aspect_ratio=decrease,pad=960:1080:(ow-iw)/2:(oh-ih)/2:color=black[vid];[1:v]scale=960:533[card];[card][vid]vstack=inputs=2,pad=1080:1920:60:60:color=0x111111,format=yuv420p[v]",
-      "-map", "[v]", "-map", "0:a?", "-c:v", "libx264", "-preset", "ultrafast",
-      "-crf", "26", "-c:a", "aac", "-b:a", "128k", "-shortest", "-movflags", "+faststart", "combined.mp4"
+      "[0:v]scale=640:720:force_original_aspect_ratio=decrease,pad=640:720:(ow-iw)/2:(oh-ih)/2:color=black[vid];[1:v]scale=640:355[card];[card][vid]vstack=inputs=2,pad=720:1280:40:102:color=0x111111,format=yuv420p[v]",
+
+      "-map", "[v]",
+      "-map", "0:a?",
+
+      "-c:v", "libx264",
+      "-preset", "ultrafast",
+      "-crf", "28",
+      "-r", "24",
+      "-threads", "1",
+
+      "-c:a", "aac",
+      "-b:a", "96k",
+
+      "-shortest",
+      "-movflags", "+faststart",
+
+      "combined.mp4"
     ]);
+
+    message("Preparing combined MP4 download…");
+
     const out = await engine.readFile("combined.mp4");
-    const blob = new Blob([out.buffer], {type:"video/mp4"});
+
+    const blob = new Blob([out], {
+      type: "video/mp4"
+    });
+
     const objectUrl = URL.createObjectURL(blob);
-    const a=document.createElement("a"); a.href=objectUrl; a.download=`tweet2video-${safeName(current.id)}.mp4`;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(()=>URL.revokeObjectURL(objectUrl),60000);
-    message("Combined MP4 is ready and the download has started.",true);
-    await engine.deleteFile(inputName); await engine.deleteFile("card.png"); await engine.deleteFile("combined.mp4");
-  } catch(e) {
-    message("Could not create the combined MP4: " + (e.message || String(e)) + ". Try a shorter/lower-resolution video or use a computer.");
-  } finally { $("renderBtn").disabled = false; }
+
+    const a = document.createElement("a");
+    a.href = objectUrl;
+    a.download = `tweet2video-${safeName(current.id)}.mp4`;
+
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
+
+    message("Combined MP4 is ready and the download has started.", true);
+
+  } catch (e) {
+    message(
+      "Could not create the combined MP4: " +
+      (e.message || String(e))
+    );
+
+  } finally {
+    if (engine) {
+      for (const file of ["source.mp4", "card.png", "combined.mp4"]) {
+        try {
+          await engine.deleteFile(file);
+        } catch (_) {}
+      }
+    }
+
+    $("renderBtn").disabled = false;
+  }
 }
+
 
 function esc(s) { return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 async function svgToPngBytes(svg) {
