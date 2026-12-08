@@ -218,13 +218,76 @@ async function svgToPngBytes(svg) {
   } finally { URL.revokeObjectURL(url); }
 }
 
+
 function makeCardSvg(text, author, handle) {
-  const words = text.split(/\s+/); const lines=[]; let line="";
-  for (const word of words) { const n=line?line+" "+word:word; if(n.length>43&&line){lines.push(line);line=word;}else line=n; if(lines.length>=5)break; }
-  if(line&&lines.length<5)lines.push(line);
-  const rows=lines.map((x,i)=>`<text x="62" y="${250+i*62}" font-family="Arial,sans-serif" font-size="43" fill="#171717">${esc(x)}</text>`).join("");
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="533"><rect width="100%" height="100%" rx="24" fill="#fff"/><circle cx="95" cy="95" r="43" fill="#111"/><text x="95" y="109" text-anchor="middle" font-family="Arial" font-size="39" fill="#fff">𝕏</text><text x="165" y="88" font-family="Arial" font-size="34" font-weight="bold" fill="#111">${esc(author)}</text><text x="165" y="128" font-family="Arial" font-size="25" fill="#666">${esc(handle? "@"+handle.replace(/^@/,""):"on X")}</text>${rows}<text x="62" y="500" font-family="Arial" font-size="20" fill="#777">Tweet2Video • Source: X</text></svg>`;
+  const words = String(text).split(/\s+/);
+  const lines = [];
+  let line = "";
+
+  const maxChars = 76;
+  const maxLines = 12;
+
+  for (const word of words) {
+    const candidate = line ? line + " " + word : word;
+
+    if (candidate.length > maxChars && line) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = candidate;
+    }
+
+    if (lines.length >= maxLines) break;
+  }
+
+  if (line && lines.length < maxLines) {
+    lines.push(line);
+  }
+
+  // Indicate if the tweet exceeds the available card space.
+  const shownText = lines.join(" ");
+  const truncated = shownText.length < String(text).trim().length;
+
+  if (truncated && lines.length) {
+    lines[lines.length - 1] =
+      lines[lines.length - 1].replace(/[.,;:]?$/, "") + "…";
+  }
+
+  const fontSize = 22;
+  const lineHeight = 24;
+
+  const rows = lines.map((x, i) =>
+    `<text x="62" y="${190 + i * lineHeight}"
+      font-family="Arial,sans-serif"
+      font-size="${fontSize}"
+      fill="#171717">${esc(x)}</text>`
+  ).join("");
+
+  return `<svg xmlns="http://www.w3.org/2000/svg"
+    width="960" height="533">
+    <rect width="100%" height="100%" rx="24" fill="#fff"/>
+
+    <circle cx="95" cy="95" r="43" fill="#111"/>
+
+    <text x="95" y="109" text-anchor="middle"
+      font-family="Arial" font-size="39" fill="#fff">𝕏</text>
+
+    <text x="165" y="88"
+      font-family="Arial" font-size="34"
+      font-weight="bold" fill="#111">${esc(author)}</text>
+
+    <text x="165" y="128"
+      font-family="Arial" font-size="25"
+      fill="#666">${esc(handle ? "@" + handle.replace(/^@/, "") : "on X")}</text>
+
+    ${rows}
+
+    <text x="62" y="510"
+      font-family="Arial" font-size="20"
+      fill="#777">Tweet2Video • Source: X</text>
+  </svg>`;
 }
+
 
 $("fetchBtn").addEventListener("click",fetchPost);
 $("postUrl").addEventListener("keydown",e=>{if(e.key==="Enter")fetchPost()});
