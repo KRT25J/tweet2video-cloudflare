@@ -151,7 +151,7 @@ await engine.exec([
   "[0:v]scale=640:720:force_original_aspect_ratio=decrease,pad=640:720:(ow-iw)/2:(oh-ih)/2:color=black[vid];[1:v]scale=640:355[card];[card][vid]vstack=inputs=2,format=yuv420p[v]",
 
   "-map", "[v]",
-  "-t", "600",
+  "-t", "10",
   "-c:v", "libx264",
   "-preset", "ultrafast",
   "-crf", "28",
