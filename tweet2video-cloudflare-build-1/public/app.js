@@ -146,7 +146,7 @@ async function renderVideo() {
   "-c:v", "libx264",
   "-preset", "ultrafast",
   "-an",
-  "test.mp4"
+  "combined.mp4"
 ]);
 
     message("Preparing combined MP4 download…");
