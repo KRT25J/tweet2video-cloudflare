@@ -141,6 +141,7 @@ async function renderVideo() {
 
     
 
+
 await engine.exec([
   "-i", inputName,
   "-loop", "1",
@@ -148,7 +149,7 @@ await engine.exec([
   "-i", "card.png",
 
   "-filter_complex",
-  "[0:v]scale=640:720:force_original_aspect_ratio=decrease,pad=640:720:(ow-iw)/2:(oh-ih)/2:color=black[vid];[1:v]scale=640:355[card];[card][vid]vstack=inputs=2,format=yuv420p[v]",
+  "[0:v]scale=640:720:force_original_aspect_ratio=decrease,pad=640:720:(ow-iw)/2:(oh-ih)/2:color=black[vid];[1:v]scale=640:355[card];[vid]pad=640:1075:0:355:color=0x111111[bg];[bg][card]overlay=0:0,format=yuv420p[v]",
 
   "-map", "[v]",
   "-t", "10",
@@ -159,6 +160,7 @@ await engine.exec([
   "-shortest",
   "combined.mp4"
 ]);
+
 
     message("Preparing combined MP4 download…");
 
